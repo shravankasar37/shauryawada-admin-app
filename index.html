@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>admin-app</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="error-fallback" style="display:none; padding: 24px; font-family: monospace; color: #5C1F1F; background-color: #FAF6EC; border: 2px solid #5C1F1F; border-radius: 12px; margin: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+      <h3 style="margin-top: 0; color: #5C1F1F; font-size: 18px;">Shauryawada Dashboard Boot Error</h3>
+      <p id="error-message" style="font-weight: bold; margin: 10px 0;"></p>
+      <pre id="error-stack" style="white-space: pre-wrap; font-size: 11px; color: #2B1810; background: rgba(0,0,0,0.03); padding: 12px; border-radius: 6px; overflow-x: auto; max-height: 300px;"></pre>
+      <button onclick="window.location.reload()" style="margin-top: 12px; padding: 8px 16px; background-color: #5C1F1F; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Reload Application</button>
+    </div>
+    <script>
+      window.addEventListener('error', function(event) {
+        document.getElementById('root').style.display = 'none';
+        var fallback = document.getElementById('error-fallback');
+        if (fallback) {
+          fallback.style.display = 'block';
+          document.getElementById('error-message').textContent = event.message;
+          document.getElementById('error-stack').textContent = event.error ? event.error.stack : 'No stack trace available';
+        }
+      });
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
