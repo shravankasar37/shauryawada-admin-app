@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { io } from 'socket.io-client';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 let socket;
 
 export default function App() {
@@ -68,25 +69,25 @@ export default function App() {
   const fetchData = async (resortId) => {
     try {
       // 1. Fetch Rooms
-      const roomsRes = await fetch(`http://localhost:5000/api/rooms/resort/${resortId}`);
+      const roomsRes = await fetch(`${API_URL}/api/rooms/resort/${resortId}`);
       const roomsData = await roomsRes.json();
       const roomsArray = Array.isArray(roomsData) ? roomsData : [];
       setRooms(roomsArray);
 
       // 2. Fetch Bookings
-      const bookingsRes = await fetch(`http://localhost:5000/api/bookings?resortId=${resortId}`);
+      const bookingsRes = await fetch(`${API_URL}/api/bookings?resortId=${resortId}`);
       const bookingsData = await bookingsRes.json();
       const bookingsArray = Array.isArray(bookingsData) ? bookingsData : [];
       setBookings(bookingsArray);
 
       // 3. Fetch Room Service Requests
-      const rsRes = await fetch(`http://localhost:5000/api/room-service/resort/${resortId}`);
+      const rsRes = await fetch(`${API_URL}/api/room-service/resort/${resortId}`);
       const rsData = await rsRes.json();
       const rsArray = Array.isArray(rsData) ? rsData : [];
       setRoomServiceOrders(rsArray);
 
       // 4. Fetch Feedbacks
-      const fbRes = await fetch(`http://localhost:5000/api/feedback/resort/${resortId}`);
+      const fbRes = await fetch(`${API_URL}/api/feedback/resort/${resortId}`);
       const fbData = await fbRes.json();
       const fbArray = Array.isArray(fbData) ? fbData : [];
       setFeedbacks(fbArray);
@@ -129,7 +130,7 @@ export default function App() {
     if (!user) return;
 
     // Connect Socket.io
-    socket = io('http://localhost:5000');
+    socket = io(API_URL);
 
     socket.on('connect', () => {
       console.log('Admin dashboard connected to socket server:', socket.id);
@@ -155,7 +156,7 @@ export default function App() {
   // Update Room Status
   const handleUpdateRoomStatus = async (roomId, newStatus) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/rooms/${roomId}/status`, {
+      const response = await fetch(`${API_URL}/api/rooms/${roomId}/status`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -172,7 +173,7 @@ export default function App() {
   const handleVerifyOtpAndCheckin = async () => {
     if (!selectedBooking || !otpVerifyInput) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/bookings/${selectedBooking.id}/verify-otp`, {
+      const res = await fetch(`${API_URL}/api/bookings/${selectedBooking.id}/verify-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ otp: otpVerifyInput })
@@ -194,7 +195,7 @@ export default function App() {
   // Approve Feedback
   const handleFeedbackApproval = async (id, approvedStatus) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/feedback/${id}/approve`, {
+      const response = await fetch(`${API_URL}/api/feedback/${id}/approve`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ approved: approvedStatus })
@@ -210,7 +211,7 @@ export default function App() {
   // Update Room Service Status
   const handleUpdateRoomServiceStatus = async (orderId, newStatus) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/room-service/${orderId}/status`, {
+      const response = await fetch(`${API_URL}/api/room-service/${orderId}/status`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -250,7 +251,7 @@ export default function App() {
   // Check out guest API call
   const handleCheckoutGuest = async (bookingId) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/checkout`, {
+      const response = await fetch(`${API_URL}/api/bookings/${bookingId}/checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       });
@@ -279,7 +280,7 @@ export default function App() {
     try {
       const mappedAddons = newAddons.map(id => ({ addonId: id, quantity: 1 }));
 
-      const response = await fetch('http://localhost:5000/api/bookings', {
+      const response = await fetch(`${API_URL}/api/bookings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1254,7 +1255,7 @@ export default function App() {
                     Check-Out Guest
                   </button>
                   <a
-                    href={`http://localhost:5000/api/bookings/${activeRoomModal.booking.id}/invoice`}
+                    href={`${API_URL}/api/bookings/${activeRoomModal.booking.id}/invoice`}
                     target="_blank"
                     rel="noreferrer"
                     className="py-3 px-4 bg-cream border border-beige hover:border-gold hover:bg-gold/5 text-maroon font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm text-xs"
